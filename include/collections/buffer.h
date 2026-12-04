@@ -11,6 +11,17 @@
     #define EXTERN_C_END
 #endif
 
+/**
+ * @brief Declares a struct named prefix + "buffer_t" that represents an expandable contiguous array
+ * of type `type`, in a generic fashion, and all accompanying functions.
+ *
+ * @param prefix The prefix to put on the type name and functions, like `i` for int
+ * @param type The type to use for the array, like `int`
+ *
+ * @note You can put this in any header you want, multiple times across translation units, so long as
+ * type and prefix match.
+ * @note No operations here are guaranteed to be threadsafe.
+ */
 #define GENERIC_BUFFER_DECLARATION(prefix, type) \
 EXTERN_C_BEGIN \
 struct prefix##buffer_t; \
@@ -32,8 +43,19 @@ int reserve_##prefix##buffer(prefix##buffer_t src, int new_minimum_capacity); \
 int free_##prefix##buffer(PTR(prefix##buffer_t) src); \
 EXTERN_C_END
 
+/**
+ * @brief Implements the accompanying functions for a struct named prefix + "buffer_t", using the
+ * given prefix, type, and zero_value for clearing the array.
+ *
+ * @param prefix The prefix to put on the type name and functions
+ * @param type The type to use for the array
+ * @param zero_value The value to use for clearing the array when one is not specified
+ *
+ * @note Must only be declared once in the codebase for each type
+ * @note Prefix and type must match with declaration, and prefix cannot be reused.
+ */
 #define GENERIC_BUFFER_DEFINITION(prefix, type, zero_value) \
-    struct prefix##buffer_t { \
+struct prefix##buffer_t { \
     struct allocator_t allocator; \
     type* data; \
     size_t size; \

@@ -141,7 +141,7 @@ int copy_hash_table(const hash_table_t src, PTR(hash_table_t) dest) {
             node->owns_value = old->value != nullptr;
 
             slot = &node->next;
-            old  = old->next;
+            old = old->next;
         }
     }
 

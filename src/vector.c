@@ -10,6 +10,9 @@ struct vector_t {
 };
 
 // Create
+int create_vector(PTR(vector_t) dest) {return create_vector_pro_ex(dest, default_allocator, nullptr, 10);}
+int create_vector_pro(PTR(vector_t) dest, const struct allocator_t allocator, const copier_ft copier) {return create_vector_pro_ex(dest, allocator, copier, 10);}
+int create_vector_ex(PTR(vector_t) dest, const size_t initial_capacity) {return create_vector_pro_ex(dest, default_allocator, nullptr, initial_capacity);}
 int create_vector_pro_ex(PTR(vector_t) dest, struct allocator_t allocator, copier_ft copier, size_t initial_capacity) {
     if (dest == nullptr) {
         return NULL_POINTER_ENCOUNTERED;
@@ -273,7 +276,7 @@ int shrink_vector(vector_t dest, size_t new_maximum_capacity) {
 }
 
 // Delete
-int remove_from_vector(vector_t src, size_t index, ARR(generic_t) dest, bool return_value) {
+int remove_from_vector(vector_t src, size_t index, PTR(generic_t) dest, bool return_value) {
     if (src == nullptr) {
         return NULL_POINTER_ENCOUNTERED;
     }
@@ -301,24 +304,24 @@ int remove_from_vector(vector_t src, size_t index, ARR(generic_t) dest, bool ret
     return SUCCESS;
 }
 
-int free_vector(PTR(vector_t) table) {
-    if (table == nullptr) {
+int free_vector(PTR(vector_t) vector) {
+    if (vector == nullptr) {
         return NULL_POINTER_ENCOUNTERED;
     }
-    if (*table == nullptr) {
+    if (*vector == nullptr) {
         return NULL_POINTER_ENCOUNTERED;
     }
 
-    for (size_t i = 0; i < (*table)->size; i++) {
-        struct vector_entry_t dest_entry = (*table)->data[i];
-        if (dest_entry.owns_data && dest_entry.data != nullptr) {
-            (*table)->allocator.free(dest_entry.data);
+    for (size_t i = 0; i < (*vector)->size; i++) {
+        struct vector_entry_t dest_entry = (*vector)->data[i];
+        if (dest_entry.vector_owns_data && dest_entry.data != nullptr) {
+            (*vector)->allocator.free(dest_entry.data);
         }
     }
 
-    (*table)->allocator.free((*table)->data);
-    (*table)->allocator.free(*table);
+    (*vector)->allocator.free((*vector)->data);
+    (*vector)->allocator.free(*vector);
 
-    *table = nullptr;
+    *vector = nullptr;
     return SUCCESS;
 }

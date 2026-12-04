@@ -71,7 +71,7 @@ int copy_vector(PTR(vector_t) dest, vector_t src) {
         new_vector->data = data_vector;
         // These bits may be unnecessary
         new_vector->data->data = nullptr;
-        new_vector->data->owns_data = false;
+        new_vector->data->vector_owns_data = false;
         *dest = new_vector;
         return SUCCESS;
     }
@@ -87,7 +87,7 @@ int copy_vector(PTR(vector_t) dest, vector_t src) {
         struct vector_entry_t src_entry = src->data[i];
         struct vector_entry_t new_entry = {
             .data = nullptr,
-            .owns_data = src_entry.data != nullptr
+            .vector_owns_data = src_entry.data != nullptr
         };
         generic_t new_data_pointer = nullptr;
         int copy_result = src->copy(src_entry.data, src->allocator, &new_data_pointer);
@@ -98,7 +98,7 @@ int copy_vector(PTR(vector_t) dest, vector_t src) {
             for (size_t j = 0; j < i; j++) {
                 struct vector_entry_t entry = new_vector->data[j];
 
-                if (entry.owns_data && entry.data != nullptr) {
+                if (entry.vector_owns_data && entry.data != nullptr) {
                     src->allocator.free(entry.data);
                 }
             }
@@ -160,15 +160,15 @@ int put_in_vector(vector_t dest, size_t index, struct vector_entry_t src) {
     struct vector_entry_t old_entry = dest->data[index];
 
     if (src.data == nullptr) {
-        src.owns_data = false;
+        src.vector_owns_data = false;
     }
 
     if (old_entry.data == src.data) {
-        dest->data[index].owns_data = src.owns_data;
+        dest->data[index].vector_owns_data = src.vector_owns_data;
         return SUCCESS;
     }
 
-    if (old_entry.owns_data && old_entry.data != nullptr) {
+    if (old_entry.vector_owns_data && old_entry.data != nullptr) {
         dest->allocator.free(old_entry.data);
     }
 
@@ -191,11 +191,11 @@ int putv_in_vector(vector_t dest, size_t dest_offset, size_t size, ARR(generic_t
     }
     for (size_t i = 0; i < size; i++) {
         struct vector_entry_t old_entry = dest->data[i + dest_offset];
-        if (old_entry.owns_data) {
+        if (old_entry.vector_owns_data) {
             dest->allocator.free(old_entry.data);
         }
         dest->data[i + dest_offset] = (struct vector_entry_t) {
-            .owns_data = transfer_ownership && src[i + src_offset] != nullptr,
+            .vector_owns_data = transfer_ownership && src[i + src_offset] != nullptr,
             .data = src[i + src_offset]
         };
     }
@@ -212,7 +212,7 @@ int append_to_vector(vector_t dest, generic_t src, bool owns_data) {
     }
     owns_data &= src != nullptr;
     dest->data[dest->size] = (struct vector_entry_t) {
-        .owns_data = owns_data,
+        .vector_owns_data = owns_data,
         .data = src
     };
     dest->size++;
@@ -229,7 +229,7 @@ int appendv_to_vector(vector_t dest, size_t size, ARR(generic_t) src, size_t src
     }
     for (size_t i = 0; i < size; i++) {
         dest->data[i + dest->size] = (struct vector_entry_t) {
-            .owns_data = transfer_ownership && src[i + src_offset] != nullptr,
+            .vector_owns_data = transfer_ownership && src[i + src_offset] != nullptr,
             .data = src[i + src_offset]
         };
     }
@@ -286,7 +286,7 @@ int remove_from_vector(vector_t src, size_t index, ARR(generic_t) dest, bool ret
     if (return_value) {
         *dest = src->data[index].data; // Transferring ownership
     } else {
-        if (src->data[index].owns_data) {
+        if (src->data[index].vector_owns_data) {
             src->allocator.free(src->data[index].data);
         }
     }
@@ -295,7 +295,7 @@ int remove_from_vector(vector_t src, size_t index, ARR(generic_t) dest, bool ret
 
     src->data[src->size] = (struct vector_entry_t) {
         .data = nullptr,
-        .owns_data = false
+        .vector_owns_data = false
     };
 
     return SUCCESS;

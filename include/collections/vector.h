@@ -12,7 +12,7 @@ typedef PTR(struct vector_t) vector_t;
 
 struct vector_entry_t {
     generic_t data;
-    bool owns_data;
+    bool vector_owns_data;
 };
 
 // Create

@@ -99,8 +99,7 @@ int get_value_from_hash_table(const hash_table_t src, const generic_t key, PTR(g
 
 static void free_bucket_chain(PTR(struct hash_bucket_t), struct allocator_t);
 
-int copy_hash_table(const hash_table_t src, PTR(hash_table_t) dest)
-{
+int copy_hash_table(const hash_table_t src, PTR(hash_table_t) dest) {
     if (dest == nullptr) return NULL_POINTER_ENCOUNTERED;
     if (src == nullptr) {
         *dest = nullptr;

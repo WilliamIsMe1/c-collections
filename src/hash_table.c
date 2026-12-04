@@ -118,8 +118,7 @@ int copy_hash_table(const hash_table_t src, PTR(hash_table_t) dest)
         PTR(PTR(struct hash_bucket_t)) slot = &new_table->buckets[i];
 
         while (old != nullptr) {
-            PTR(struct hash_bucket_t) node =
-                src->allocator.calloc(sizeof(struct hash_bucket_t), 1);
+            PTR(struct hash_bucket_t) node = src->allocator.calloc(sizeof(struct hash_bucket_t), 1);
             if (node == nullptr) {
                 result = CANT_ALLOCATE;
                 goto copy_fail;

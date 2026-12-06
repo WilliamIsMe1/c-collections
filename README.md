@@ -26,7 +26,7 @@ NOTE: A bad hash function can tank a table's performance, and can take lookip an
 
 To create a hash table, you need several things: a hash function, a key comparator, an allocator, and optionally, a copier function for the keys and values. However, the table does provide some good generic defaults for each of these. You must also choose a modulus that must be a power of two. With all of these you can call the appropriate creation function, and the one we'll use to demonstrate (as it provides the defaults we want) is `create_hash_table`. You create space for the handle (as hash_table_t is an opaque structure), and then call your creation function and check the result.
 
-c```
+```
 hash_table_t properties = nullptr; // typedef struct hash_table_t* hash_table_t
 int result = create_hash_table(&properties, 128);
 
